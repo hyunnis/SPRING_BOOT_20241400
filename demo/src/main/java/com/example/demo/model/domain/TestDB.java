@@ -7,6 +7,7 @@ import lombok.Data;
 @Table(name = "textdb") // 테이블 이름 : testdb
 @Data // set/get/tostring 등 필수 메서드 자동 생성
 
+// [4주차 연습문제]
 public class TestDB {
     @Id // 해당 변수가 PK
     @GeneratedValue(strategy = GenerationType.IDENTITY) // 값이 없어도 자동으로 할당

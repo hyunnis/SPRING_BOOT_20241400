@@ -23,6 +23,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 // [10주차]
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+//[11주차]
+import java.util.Collection;
+//[11주차 연습문제]
+import com.example.demo.model.repository.EnrollmentRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service // 게시판 서비스
 public class PostService {
@@ -32,9 +37,22 @@ public class PostService {
 
     @Autowired
     private MemberRepository memberRepository;
+    
+    // [11주차] 단계 2 : 업로드 파일 저장소(제공코드)
+    @Autowired
+    private FileStore fileStore;
+
+    //[11주차 연습문제] - 신청 내역 확인
+    @Autowired
+    private EnrollmentRepository enrollmentRepository;
 
     public List<Post> findAll() { // 전체 목록 (최신 글이 위로)
         return postRepository.findAll(Sort.by(Sort.Direction.DESC, "id"));
+    }
+
+    //[11주차] 단계 3 : 바구니에 담긴 글들 (번호 목록으로 한 번에)
+    public List<Post> findAllById(Collection<Long> ids) {
+        return postRepository.findAllById(ids); // SELECT ... WHERE id IN (?, ?, ?)
     }
 
     // [9주차] 글 1개 조회 (없으면 404)
@@ -82,6 +100,8 @@ public class PostService {
         validate(form);
         post.setTitle(form.getTitle().trim());
         post.setContent(form.getContent());
+        // [11주차] 단계 2 : 포스터 저장 -> 파일 이름 (없으면 null)
+        post.setPosterFile(fileStore.save(form.getPoster()));
         post.setUpdatedAt(LocalDateTime.now()); // 수정 시간 기록
         return postRepository.save(post); // id 가 있으니 UPDATE
     }
@@ -94,11 +114,28 @@ public class PostService {
         return postRepository.findAll(pageable); // SELECT ... ORDER BY id DESC LIMIT 10 OFFSET page*10
     }
 
-    public void delete(Long id) { // 글 삭제
-        Post post = findById(id);
-        if (!isAdmin()) checkWriter(post); // 추가 : 관리자는 누구 글이든 삭제 가능
-        postRepository.delete(post); // DELETE
+    // [11주차 연습문제 2] 신청자가 있는 모집글 삭제 방지
+    @Transactional
+    public void delete(Long id) {
+
+    Post post = findById(id);
+
+    // 2-1. 관리자가 아니면 작성자 확인
+    if (!isAdmin()) checkWriter(post);
+
+    // 2-2. 신청자가 있는 모집글은 삭제 불가
+    if (enrollmentRepository.existsByPost(post)) {
+        throw new IllegalStateException(
+            "신청자가 있는 모집글은 삭제할 수 없습니다.");
     }
+
+    // 2-3. 게시글 삭제
+    postRepository.delete(post);
+
+    // 2-4. 업로드 된 포스터 파일도 삭제
+    fileStore.delete(post.getPosterFile());
+}
+
     // [9주차] 로그인한 사람이 글쓴이인지 확인
     private void checkWriter(Post post) {
         String loginUsername = SecurityContextHolder.getContext().getAuthentication().getName();

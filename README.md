@@ -58,6 +58,34 @@
 </div>
 <br>
 
+## 3주차 연습문제 !
+### 1번. 프로필 수정하기
+- 각각 ux/ui, 웹디자인, 멀티미디어, 자바스크립트로 변경
+- 아이콘 이모지는 점점 편지가 열리는 단계적 이모지로 변경
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/3주차_2.png">
+</div>
+
+## 2번. 성능 확인 - 원인 분석
+- 1/ lighthouse 성능 분석
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/3주차_3.png">
+</div>
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/3주차_4.png">
+</div>
+    - PC : 86점 // 모바일 : 69점
+- 2/ 왜 PC/모바일 성능에 차이가 있을까?
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/3주차_5.png">
+</div>
+- Improve image delivery (이미지 최적화 부족)
+    - 이미지 리소스가 최적화되지 않아 불필요한 데이터 전송이 발생.
+    - 이미지 압축 및 WebP 형식 적용 등을 통한 개선 필요
+- Render-blocking requests (렌더링 차단 요청)
+    - CSS 및 JavaScript 등의 리소스가 웹페이지의 초기 렌더링을 지연시키는 문제
+
+
 ## 4주차 수업
 ### 데이터베이스 연동 (온라인 수업)
 - pom.xml에서 주석 처리 했던 부분을 다시 해제한다.
@@ -87,6 +115,19 @@
 - 계층 별로 controller / model > service, repository, domain 폴더 총 5개 생성
 <div align ="center">
     <img width="50%" src="./demo/projectimg/4주차_4.png">
+</div>
+<br>
+
+### 4주차 연습문제!
+- 테이블 리스트 출력하기
+    - testdb.java에서 코드를 수정함
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/5주차_5.png">
+</div>
+<br>
+    - spring.sql 파일 코드 수정하기
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/5주차_6.png">
 </div>
 <br>
 
@@ -122,7 +163,7 @@
 
 ### 회원 리포지토리 생성
 - repository > MemberRepository 생성
-- findByUsername : 
+- findByUsername
 
 ### 로그인 연결 - UserDetailsService
 - 시큐리티에 회원 조회 방법 제공

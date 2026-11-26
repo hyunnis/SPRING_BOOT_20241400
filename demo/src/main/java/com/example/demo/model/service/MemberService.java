@@ -22,6 +22,9 @@ import com.example.demo.model.repository.MemberRepository;
 import com.example.demo.model.repository.PostRepository;
 import com.example.demo.model.repository.CommentRepository;
 
+//[11주차 연습문제2]
+import com.example.demo.model.repository.EnrollmentRepository;
+
 @Service // 서비스 등록
 public class MemberService implements UserDetailsService {
 
@@ -36,6 +39,10 @@ public class MemberService implements UserDetailsService {
     private PostRepository postRepository;
     @Autowired
     private CommentRepository commentRepository;
+
+    // [11주차 연습문제2] 신청 내역 확인
+    @Autowired
+    private EnrollmentRepository enrollmentRepository;
 
     // 관리자가 부여할 수 있는 권한
     private static final List<String> ROLES = List.of("USER", "ADMIN");

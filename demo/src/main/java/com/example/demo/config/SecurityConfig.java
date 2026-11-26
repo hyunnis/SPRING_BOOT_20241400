@@ -35,6 +35,12 @@ public class SecurityConfig {
                 .requestMatchers("/admin/**","/api/admin/**")
                 .hasRole("ADMIN")
                 .requestMatchers("/api/hello").permitAll()
+                //[11주차] 포스터 이미지 : 누구나 (올리기는 글쓰기라서 로그인 해야함)
+                .requestMatchers("/uploads/**").permitAll()
+                //[12주차] 실시간 연결 : 누구나
+                .requestMatchers("/ws").permitAll()
+                // (남은 자리는 비로그인도 본다, 개인 알림은 로그인한 사람만 받는다)
+                
                 // [9주차] 게시판 목록·상세 : 누구나 접근 가능
                 .requestMatchers("/board", "/board/{id:\\d+}").permitAll()
                 .anyRequest().authenticated()) // 나머지는 로그인 필요(/mypage 등)
