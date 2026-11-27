@@ -13,17 +13,29 @@ import com.example.demo.model.dto.MemberResponse;
 import com.example.demo.model.service.MemberService;
 
 @RestController // 관리자 회원 관리 API (JSON)
-@RequestMapping("/api/admin/members") // 주소는 하나, 할 일은 메서드로 구분
+@RequestMapping(
+    value = "/api/admin/members",
+    produces = "application/json;charset=UTF-8") // 주소는 하나, 할 일은 메서드로 구분
 
 public class AdminApiController {
 
     @Autowired
     MemberService memberService;
 
-    @GetMapping // 회원 목록 : GET /api/admin/members
-    public List<MemberResponse> list() {
-        List<Member> members = memberService.findAll();
-        return members.stream().map(MemberResponse::from).toList(); // 엔티티 목록 → DTO 목록
+    // @GetMapping // 회원 목록 : GET /api/admin/members
+    // public List<MemberResponse> list() {
+    //     List<Member> members = memberService.findAll();
+    //     return members.stream().map(MemberResponse::from).toList(); // 엔티티 목록 → DTO 목록
+    // }
+
+    // [7주차 연습문제] 회원 검색 API
+    @GetMapping
+    public List<MemberResponse> list(
+            @RequestParam(required = false) String keyword) {
+
+        List<Member> members = memberService.search(keyword);
+
+        return members.stream().map(MemberResponse::from).toList();
     }
 
     @GetMapping("/{id}") // 회원 1명 : GET /api/admin/members/3

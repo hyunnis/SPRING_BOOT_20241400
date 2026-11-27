@@ -121,7 +121,7 @@ public class PostService {
     Post post = findById(id);
 
     // 2-1. 관리자가 아니면 작성자 확인
-    if (!isAdmin()) checkWriter(post);
+    if (!isAdmin()) checkWriter(post); //  ★ 추가 : 관리자는 누구 글이든 삭제 가능
 
     // 2-2. 신청자가 있는 모집글은 삭제 불가
     if (enrollmentRepository.existsByPost(post)) {

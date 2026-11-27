@@ -26,6 +26,7 @@ public class AdminController {
         model.addAttribute("members", members);
         return "admin/members"; // templates/admin/members.html (폴더 포함)
     }
+    // [6주차] 권한 변경 및 회원 삭제
     @PostMapping("/members/{id}/role") // POST /admin/members/3/role
     public String changeRole(@PathVariable Long id, @RequestParam String role,
                 RedirectAttributes redirect) {

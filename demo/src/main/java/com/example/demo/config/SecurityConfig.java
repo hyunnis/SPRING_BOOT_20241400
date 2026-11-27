@@ -31,9 +31,12 @@ public class SecurityConfig {
                 .requestMatchers("/", "/hello", "/detailed_web.html",
                                  "/login", "/signup", "/error").permitAll()
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/fonts/**").permitAll()
-                //.requestMatchers("/admin/**").hasRole("ADMIN")
-                .requestMatchers("/admin/**","/api/admin/**")
+                //.requestMatchers("/admin/**").hasRole("ADMIN") // [6주차] 관리자만
+                .requestMatchers("/admin/**","/api/admin/**") // 나머지 : 로그인 필요
                 .hasRole("ADMIN")
+                //[6주차 연습문제] 회원목록 접근 권한 설정
+                .requestMatchers("/testdb")
+                .hasAnyRole("ADMIN", "MANAGER")
                 .requestMatchers("/api/hello").permitAll()
                 //[11주차] 포스터 이미지 : 누구나 (올리기는 글쓰기라서 로그인 해야함)
                 .requestMatchers("/uploads/**").permitAll()

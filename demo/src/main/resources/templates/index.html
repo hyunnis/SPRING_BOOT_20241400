@@ -192,8 +192,13 @@
                         <a class="nav-link" th:href="@{/board}">게시판</a>
                     </li>
 
-                    <!-- [5주차] 회원 전용 페이지 -->
+                    <!-- [5주차] 회원 전용 페이지
                     <li class="nav-item">
+                        <a class="nav-link" th:href="@{/testdb}">회원목록</a>
+                    </li> -->
+
+                    <!-- [6주차 추가도전]ADMIN, MANAGER에게만 회원목록 표시 -->
+                    <li class="nav-item" sec:authorize="hasAnyRole('ADMIN', 'MANAGER')">
                         <a class="nav-link" th:href="@{/testdb}">회원목록</a>
                     </li>
 

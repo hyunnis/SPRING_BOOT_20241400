@@ -18,11 +18,14 @@ import com.example.demo.model.domain.Member;
 import com.example.demo.model.dto.MemberForm;
 import com.example.demo.model.repository.MemberRepository;
 
-//[10주차]
+// [6주차 연습문제]
+import org.springframework.security.core.context.SecurityContextHolder;
+
+// [10주차]
 import com.example.demo.model.repository.PostRepository;
 import com.example.demo.model.repository.CommentRepository;
 
-//[11주차 연습문제2]
+// [11주차 연습문제2]
 import com.example.demo.model.repository.EnrollmentRepository;
 
 @Service // 서비스 등록
@@ -35,8 +38,9 @@ public class MemberService implements UserDetailsService {
     // SecurityConfig 에 등록한 BCryptPasswordEncoder 주입
     private PasswordEncoder passwordEncoder;
 
-    @Autowired // 1. 필드 추가
+    @Autowired
     private PostRepository postRepository;
+
     @Autowired
     private CommentRepository commentRepository;
 
@@ -45,7 +49,9 @@ public class MemberService implements UserDetailsService {
     private EnrollmentRepository enrollmentRepository;
 
     // 관리자가 부여할 수 있는 권한
-    private static final List<String> ROLES = List.of("USER", "ADMIN");
+    // [6주차 연습문제] 매니저 권한 추가
+    private static final List<String> ROLES =
+            List.of("USER", "MANAGER", "ADMIN");
 
     // 회원가입
     public Member signup(MemberForm form) {
@@ -54,11 +60,20 @@ public class MemberService implements UserDetailsService {
         if (isBlank(form.getUsername())
                 || isBlank(form.getPassword())
                 || isBlank(form.getName())) {
-            throw new IllegalArgumentException("아이디, 비밀번호, 이름은 필수입니다.");
+            throw new IllegalArgumentException(
+                    "아이디, 비밀번호, 이름은 필수입니다.");
         }
 
+        // [5주차 연습문제] 비밀번호 확인 검증
+        if (!form.getPassword().equals(form.getPasswordConfirm())) {
+            throw new IllegalArgumentException(
+                    "비밀번호가 일치하지 않습니다.");
+        }
+
+        // 아이디 중복 검사
         if (memberRepository.existsByUsername(form.getUsername())) {
-            throw new IllegalArgumentException("이미 사용 중인 아이디입니다.");
+            throw new IllegalArgumentException(
+                    "이미 사용 중인 아이디입니다.");
         }
 
         Member member = new Member();
@@ -78,7 +93,8 @@ public class MemberService implements UserDetailsService {
 
         Member member = memberRepository.findByUsername(username)
                 .orElseThrow(() ->
-                        new UsernameNotFoundException("회원 없음 : " + username));
+                        new UsernameNotFoundException(
+                                "회원 없음 : " + username));
 
         return User.builder()
                 .username(member.getUsername())
@@ -102,11 +118,25 @@ public class MemberService implements UserDetailsService {
         return memberRepository.findAll(Sort.by("id"));
     }
 
+    // [7주차 연습문제] 아이디 또는 이름으로 회원 검색
+    public List<Member> search(String keyword) {
+
+        // 검색어가 없으면 전체 회원 조회
+        if (keyword == null || keyword.isBlank()) {
+            return findAll();
+        }
+
+        // 아이디 또는 이름에 검색어가 포함된 회원 조회
+        return memberRepository
+                .findByUsernameContainingOrNameContaining(
+                        keyword, keyword);
+    }
+
     // 관리자만 권한 변경 가능
     @PreAuthorize("hasRole('ADMIN')")
-    public Member changeRole(Long id, String role) { // 1.void -> Member
+    public Member changeRole(Long id, String role) {
 
-        if (!ROLES.contains(role)) {
+        if (role == null || !ROLES.contains(role)) {
             throw new IllegalArgumentException(
                     "허용되지 않는 권한입니다 : " + role);
         }
@@ -116,9 +146,19 @@ public class MemberService implements UserDetailsService {
                         new IllegalArgumentException(
                                 "회원이 존재하지 않습니다."));
 
+        // [6주차 연습문제] 현재 로그인한 관리자 확인
+        String currentUsername = SecurityContextHolder
+                .getContext().getAuthentication().getName();
+
+        // [6주차 연습문제] 자신의 권한 변경 방지
+        if (member.getUsername().equals(currentUsername)) {
+            throw new IllegalArgumentException(
+                    "자기 자신의 권한 변경·삭제는 할 수 없습니다.");
+        }
+
         member.setRole(role);
 
-        return memberRepository.save(member); // 2. 마지막 줄 : 바뀐 회원을 돌려준다
+        return memberRepository.save(member);
     }
 
     // 관리자만 회원 삭제 가능
@@ -129,13 +169,28 @@ public class MemberService implements UserDetailsService {
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "회원이 존재하지 않습니다."));
-        if (postRepository.existsByAuthor(member) || commentRepository.existsByAuthor(member)) {
-            throw new IllegalArgumentException("작성한 글이나 댓글이 있는 회원은 삭제할 수 없습니다.");
+
+        // [6주차 연습문제] 현재 로그인한 관리자 확인
+        String currentUsername = SecurityContextHolder
+                .getContext().getAuthentication().getName();
+
+        // [6주차 연습문제] 자기 자신 삭제 방지
+        if (member.getUsername().equals(currentUsername)) {
+            throw new IllegalArgumentException(
+                    "자기 자신의 권한 변경·삭제는 할 수 없습니다.");
+        }
+
+        // [10주차] 게시글 및 댓글 작성 여부 확인
+        if (postRepository.existsByAuthor(member)
+                || commentRepository.existsByAuthor(member)) {
+            throw new IllegalArgumentException(
+                    "작성한 글이나 댓글이 있는 회원은 삭제할 수 없습니다.");
         }
 
         memberRepository.delete(member); // DELETE
     }
 
+    // 회원 번호로 조회
     public Optional<Member> findById(Long id) {
         return memberRepository.findById(id);
     }
