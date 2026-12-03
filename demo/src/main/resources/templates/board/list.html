@@ -29,7 +29,18 @@
                     <span id="noti-bell" sec:authorize="isAuthenticated()" class="noti-bell"><i class="bi-bell"></i><span id="noti-count" class="badge bg-danger" hidden>0</span></span>
                     <th:block sec:authorize="isAuthenticated()">
                         <span><i class="bi-person-circle me-1"></i><strong sec:authentication="name">user</strong>님</span>
-                        <a th:href="@{/board/my}" class="btn btn-light btn-sm-custom"><i class="bi-person-lines-fill me-1"></i>내가 쓴 글</a>
+                        <!-- [9주차 연습문제 2] 내가 쓴 글 / 전체 목록 전환 -->
+                        <a th:if="${page != null}"
+                        th:href="@{/board/my}"
+                        class="btn btn-light btn-sm-custom">
+                            <i class="bi-person-lines-fill me-1"></i>내가 쓴 글
+                        </a>
+
+                        <a th:if="${page == null}"
+                        th:href="@{/board}"
+                        class="btn btn-light btn-sm-custom">
+                            <i class="bi-list-ul me-1"></i>전체 글 보기
+                        </a>
                         <!-- [11주차] 신청 바구니 : 세션에 담긴 개수 (session.cart) -->
                         <a th:href="@{/cart}" class="btn btn-light btn-sm-custom"><i class="bi-basket me-1"></i>신청 바구니
                             <span class="badge bg-danger" th:if="${session.cart != null and !session.cart.isEmpty()}" th:text="${session.cart.size()}">0</span></a>
@@ -53,7 +64,7 @@
                         </h5>
                         <div class="d-flex flex-wrap align-items-center gap-2">
                             <!-- [10주차] 검색 : GET /board?keyword=검색어 ("내가 쓴 글" 화면에서는 숨김) -->
-                            <form th:if="${listTitle == null}" th:action="@{/board}" method="get" class="d-flex gap-2 board-search">
+                            <form th:if="${page != null}" th:action="@{/board}" method="get" class="d-flex gap-2 board-search">
                                 <!-- [10주차 연습문제 2] 컨트롤러가 type 을 넘겨주면 검색 범위 선택 상자가 보인다 -->
                                 <select th:if="${type != null}" name="type" class="form-select form-select-sm">
                                     <option value="all" th:selected="${type == 'all'}">제목+내용</option>

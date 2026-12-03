@@ -2,6 +2,7 @@
 package com.example.demo.controller;
 
 import java.security.Principal;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -40,6 +41,22 @@ public class BoardController {
         model.addAttribute("page", posts);
         model.addAttribute("keyword", keyword);
 
+        // [9주차 연습문제] 목록 화면 제목
+        model.addAttribute("listTitle", "게시판");
+
+        return "board/list";
+    }
+
+    // [9주차 연습문제 2] 내가 쓴 글 모아 보기
+    @GetMapping("/my")
+    public String myPosts(Principal principal, Model model) {
+
+        List<Post> posts =
+                postService.findMyPosts(principal.getName());
+
+        model.addAttribute("posts", posts);
+        model.addAttribute("listTitle", "내가 쓴 글");
+
         return "board/list";
     }
 
@@ -58,8 +75,8 @@ public class BoardController {
 
         try {
             Post post = postService.write(
-                postForm, principal.getName()
-            );
+                    postForm, principal.getName());
+
             return "redirect:/board/" + post.getId();
 
         } catch (IllegalArgumentException e) {
@@ -74,13 +91,13 @@ public class BoardController {
             @PathVariable Long id,
             Model model) {
 
-        Post post = postService.findById(id);
+        // [9주차 연습문제 1] 상세 화면 조회 시 조회수 증가
+        Post post = postService.read(id);
 
         model.addAttribute("post", post);
         model.addAttribute(
-            "comments",
-            commentService.findByPost(post)
-        );
+                "comments",
+                commentService.findByPost(post));
 
         return "board/detail";
     }
@@ -112,31 +129,31 @@ public class BoardController {
 
         try {
             postService.edit(id, postForm);
+
             return "redirect:/board/" + id;
 
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("postId", id);
+
             return "board/form";
         }
     }
 
-    // // 삭제 처리
-    // @PostMapping("/{id}/delete")
-    // public String delete(@PathVariable Long id) {
-    //     postService.delete(id);
-    //     return "redirect:/board?deleted";
-    // }
-
     // [11주차 연습문제 2] 신청자가 있는 모집글 삭제 방지
     @PostMapping("/{id}/delete")
-    public String delete(@PathVariable Long id,
-                     RedirectAttributes redirect) {
+    public String delete(
+            @PathVariable Long id,
+            RedirectAttributes redirect) {
+
         try {
             postService.delete(id);
+
             return "redirect:/board?deleted";
 
         } catch (IllegalStateException e) {
-            return "redirect:/board/" + id + "?deleteError";        }
+
+            return "redirect:/board/" + id + "?deleteError";
+        }
     }
 }

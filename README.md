@@ -381,16 +381,102 @@
 ### 9주차 연습문제
 - 조회수
     - 상세 화면을 열 때마다 viewCount 1 증가
-
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/9주차_6.png">
+</div>
 - 내가 쓴 글 모아보기
-
-
-
-
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/9주차_7.png">
+</div>
 
 ## 10주차
+### 오늘의 실습 순서
+– 단계 0 : 제공 화면 복사, 테스트 글 105개
+– 단계 1 : 페이징 (문제 : 글이 너무 많다)
+– 단계 2 : 검색 (검색 결과도 페이지로)
+– 단계 3~4 : 댓글 쓰기 · 삭제
+– 단계 5~6 : 삭제 정리 (문제 해결)
+### 프론트 코드 확인
+- 관리자 이름으로 테스트 글 105개가 생긴다
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/10주차_1.png">
+</div>
+    - 한 페이지 당 몇 개를 보여줄건지? 에 대한 정렬 필요
+    - PostService, BoardController 코드 변경
+   <div align ="center">
+    <img width="50%" src="./demo/projectimg/10주차_2.png">
+</div>
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/10주차_3.png">
+</div>
+ 
+### 검색
+- 메서드 이름으로 만들면 읽기 어렵기 때문에 JPQL(쿼리를 직접 쓴다 @Query)
+
+
 ### 10주차 연습문제
 ## 11주차
 ### 11주차 연습문제
 ## 12주차
+### 게시판 신청 화면
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/12주차_1.png">
+</div>
+
+### WebSocket 켜기
+- 기존 pom.xml > 의존성 아래 추가한다
+- SecurityConfig.java 
+    - 실시간 연결로 오른쪽 위에 연결 상태가 뜬다!
+    - 연결 요청 : Network -> ws // 기대 결과 : /ws 101 Switching Protocols
+    - 주고받는 글자 : /ws -> Messages // 기대 결과 : CONNECT -> CONNECTED -> SUBSCRIBE
+    - 로그인 안함 : 게시판 목록 // 기대 결과 : 연결됨 (종모양은 없음)
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/12주차_2.png">
+</div>
+ 
+ ### 남은 자리 메시지 서버
+ - dto > SeatMessage.java
+    - 쓰는 양 : 한 줄 record 이름(필드들)
+    - 값 바꾸기 : 불가 (만들 때 정하면 끝)
+    - 꺼내기 : postId()
+    - 어울리는 곳 : 보내고 끝나는 메시지
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/12주차_3.png">
+</div>
+ - EnrollmentService.java
+    - simpMessagingTemplate : 스프링이 만들어 둔 메시지 보내는 도구
+    - ConverAndSend(주소, 객체) : 객체 -> JSON -> 그 주소를 구독한 모든 브라우저
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/12주차_4.png">
+</div>
+
+### 커밋 뒤 >> 리스너
+- 리스너 : 어떤 일이 생기면 실행되도록 등록해 둔 메서드
+    - SimpMessagingTemplate는 바로 브라우저에 보내지 않고 대기하다가 이벤트 발생하면 보냄.
+    - 매개변수 타입이 곧 "어떤 이벤트를 기다리는가?"
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/12주차_5.png">
+</div>
+
+### 개인 알림
+- dto > Notifivation.java
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/12주차_6.png">
+</div>
+    - to : admin
+    - text : 홍길동님이 " ... A ... " 에 신청했습니다
+    - postId : 214
+
+- EnrollmentService.java
+<div align ="center">
+    <img width="50%" src="./demo/projectimg/12주차_7.png">
+</div>
+    - writer : 모집글 작성자의 로그인 아이디 (받는 사람)
+    - username · member : confirm()에 이미 있는 값 (신청한 사람)
+    - post · getAppliedCount() : 방금 +1 한 신청 인원
+
 ### 12주차 연습문제
+- 1. 신청기 개선하기 // 취소 실시간
+    - 11주차 연습 1. 신청 취소 -> 남은 자리가 다시 늘어난다
+- 2. 댓글 알림
+    - 내 글에 댓글이 달리면 oo님이 ...에 댓글을 남겼습니다
